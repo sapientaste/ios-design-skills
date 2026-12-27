@@ -3,7 +3,7 @@
 #   smooth.sh code [folder] [--json]
 #   smooth.sh film [--seconds 6] [--udid ID] [--out dir] [--run "command that taps"]      films, you (or your AI tool) tap
 #   smooth.sh film --video clip.mov [--out dir]                                            a recording you already have
-# Never goes online. Changes nothing in your app or your Simulator.
+# Never goes online. Changes nothing in your app or your Simulator. Keeps its own built checker in ~/Library/Caches/smooth-skill.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 command -v swiftc >/dev/null || { echo "Smooth needs a Mac with Xcode." >&2; exit 2; }

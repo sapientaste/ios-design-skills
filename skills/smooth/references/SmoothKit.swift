@@ -26,6 +26,7 @@ extension AnyTransition {
 }
 
 // MARK: 1 · Press. Every button answers while the finger is down.   Button("Save") { }.buttonStyle(.smooth)
+// A button style takes away the blue (or red) iOS gave the words. They had it before → add .foregroundStyle(.tint) or .red to the label.
 
 struct SmoothPress: ButtonStyle {
     var scale: CGFloat = 0.97
@@ -86,6 +87,7 @@ struct SmoothCheck: View {
         .frame(width: size, height: size)
         .animation(still ? Smooth.fade : Smooth.object, value: done)
         .sensoryFeedback(.success, trigger: done) { _, now in now && haptic }
+        .accessibilityElement().accessibilityLabel(done ? "Done" : "Not done")
     }
     private struct Tick: Shape {
         func path(in r: CGRect) -> Path { Path { p in
@@ -164,14 +166,14 @@ struct SmoothSwap<Page: Hashable, Content: View>: View {
     }
 }
 
-// MARK: 8 · Send. The button itself becomes the wait, then the answer.
+// MARK: 8 · Send. The button itself becomes the wait, then the answer.   Uses move 9. It stays on .done until you set .ready again (about 1.2 s).
 
 enum SmoothSendState: Equatable { case ready, working, done, failed }
 
 struct SmoothSendButton: View {
     let title: String
     let state: SmoothSendState
-    var tint: Color = .blue, label: Color = .white
+    var tint: Color = .blue, label: Color = .white, height: CGFloat = 54, font: Font = .body.weight(.semibold)
     var again = "Try again"
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var still
@@ -179,8 +181,8 @@ struct SmoothSendButton: View {
     var body: some View {
         Button(action: action) {
             Capsule().fill(tint)
-                .frame(maxWidth: round ? 54 : .infinity).frame(height: 54)
-                .overlay { face.fixedSize().font(.body.weight(.semibold)).foregroundStyle(label) }
+                .frame(maxWidth: round ? height : .infinity).frame(height: height)
+                .overlay { face.fixedSize().font(font).foregroundStyle(label) }
                 .geometryGroup()     // the spinner is born in the middle of the shrinking button, not at its old edge
                 .contentShape(Capsule())
         }
@@ -279,6 +281,7 @@ struct SmoothThrow<Content: View>: View {
 
 private struct SmoothToast: ViewModifier {
     @Binding var message: String?
+    let fill: Color, ink: Color
     let undo: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var still
     func body(content: Content) -> some View {
@@ -289,8 +292,8 @@ private struct SmoothToast: ViewModifier {
                     if let undo { Button("Undo") { undo(); message = nil }.font(.subheadline.weight(.semibold)).frame(minHeight: 44) }
                 }
                 .padding(.horizontal, 20).frame(minHeight: 50)
-                .foregroundStyle(.white).tint(.white)
-                .background(Color(white: 0.13), in: Capsule())
+                .foregroundStyle(ink).tint(ink)
+                .background(fill, in: Capsule())
                 .padding(.bottom, 12).padding(.horizontal, 16)
                 .gesture(DragGesture().onEnded { if $0.translation.height > 10 { message = nil } })
                 .transition(still ? .opacity : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .offset(y: 24).combined(with: .opacity)))
@@ -300,4 +303,4 @@ private struct SmoothToast: ViewModifier {
         .animation(still ? Smooth.fade : Smooth.surface, value: message)
     }
 }
-extension View { func smoothToast(_ message: Binding<String?>, undo: (() -> Void)? = nil) -> some View { modifier(SmoothToast(message: message, undo: undo)) } }
+extension View { func smoothToast(_ message: Binding<String?>, fill: Color = Color(white: 0.13), ink: Color = .white, undo: (() -> Void)? = nil) -> some View { modifier(SmoothToast(message: message, fill: fill, ink: ink, undo: undo)) } }

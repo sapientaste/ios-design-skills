@@ -23,23 +23,21 @@
 | busy, too much | several things ask for attention | keep the one that explains what happened, fade the rest |
 | dead, flat | no press answer, no haptic, states switch | press style, then the one moment that matters |
 
-## Which moment gets what
-| Moment | Kit | Notes |
+## The numbers
+| What moves | Spring (response, damping) | About |
 |---|---|---|
-| any button | Press | on finger down, not on release |
-| tabs, segments, filters | Choose | the pill travels |
-| task, habit, order done | Done | tick is drawn; list item stays where it is for a moment |
-| a total, a score, a price | Count | cause first: the coin lands, then the number rolls |
-| card or row shows more | Open in place | neighbours use the same spring |
-| list or results appear | Arrive | first time only, never on every scroll or tab change |
-| next question, next step | Swap | the main button stays put, only its words change |
-| pay, send, save | Send | never a full-screen spinner |
-| wrong field | No | with words next to it: what happened, what to do |
-| content on its way | Wait | nothing for 0.3 s, then shapes in the size of the content |
-| accept or reject one card | Throw | plus two visible buttons |
-| deleted, archived | Undo | 4 s, instead of "Are you sure?" |
+| sheet, page, anything big | 0.35, 1 | never bounces |
+| a card or button that opens where it is | 0.40, 0.86 | everything it pushes uses the same |
+| a small object that lands | 0.42, 0.80 | one small bounce, under 15 % of the way |
+| something thrown that comes back | 0.40, 0.65 | only after a real throw |
+| press | 0.22, 0.90, to 97 % | on finger down |
+| many things changing place | 0.35, 1 | all start together |
+| colour, blur, words | ease out 0.18 s | |
+| a timer, a hold | linear | it shows real time |
+| flight to a basket | 0.55 s on a curve | the number changes when it touches, not when it was tapped |
 
-Sheets, pushes, menus, pull to refresh, swipe rows: use the system's own. They are already right.
+Most moves are done in 0.27 s (small) to 0.40 s (a full screen). Leaving takes about 60 % of coming, and never bounces. Followers start 30 to 60 ms
+apart, 8 at most. Nothing ever grows from size 0: start at 0.9 with a fade. Words come in as one block, and rise 6 pt at most.
 
 ## Not in the kit, but common
 - **Chat.** Sent: the suggestions leave in 0.08 s, then the bubble comes in at their place. Reply: the typing bubble itself grows into the answer; one
@@ -50,14 +48,53 @@ Sheets, pushes, menus, pull to refresh, swipe rows: use the system's own. They a
 - **A choice between big cards.** Fade the outline from one to the other. A travelling outline crosses the words of both.
 
 ## Fingers
-- The thing stays under the finger, 1 to 1. Past the end it gives way less and less.
-- Letting go: decide from where it would land (place + speed × 0.15), and start the spring with the finger's speed.
-- It can be caught again in the middle of moving, with no jump.
-- Every gesture has a visible button that does the same.
+- **Down:** the thing is under the finger, 1 to 1, with no animation. It must move by at least 8 pt before a drag begins, and then keeps to one direction.
+- **Caught in mid-move:** start from where it is on the screen now, not from where it was going.
+- **Past the end:** it gives way less and less. Never a wall.
+- **Up:** decide from where it would land (place + speed × 0.18), then a spring that starts with the finger's speed. A short flick is enough.
+  A finger that rested for 0.09 s has no speed, whatever the event says.
+- **A line that switches something** (delete now, next place) needs two lines, one to go in and one to go out, or it flickers.
+- One number drives everything that belongs together: the sheet, the dimming, the corner.
+- Every gesture has a visible button that does the same, and a VoiceOver action.
 
 ## Haptics
-Something chosen: selection. Something done: success. Something wrong: error. One per event, always with the picture, never on scroll, never when
-nobody touched anything.
+| Moment | Feel |
+|---|---|
+| a choice changes, a place is passed | selection |
+| picked up | soft impact |
+| lands, snaps | rigid impact, a little weaker |
+| done, sent, saved | success |
+| wrong | error |
+| opening a page, a normal tap, scrolling | nothing |
+
+One per event, at the moment the picture shows it, never when nobody touched anything. Never inside a shared button style: it would buzz twice.
+
+## 120 frames a second
+A frame has 8 ms. Cheap to move: place, scale, turn, opacity. Expensive: size, padding, font size, blur, a shadow on something that changes shape.
+- Grow things by scaling them, or by changing one outer box while the inside keeps its size.
+- Nothing that changes every frame goes into state the whole screen reads. React Native: shared values and worklets, never `setState` in a drag.
+- Pictures loaded and haptics ready before the move, not during it. New rows go in after it.
+- Off the screen, loops stop.
+
+## Traps we fell into
+**SwiftUI**
+- A place worked out from the finger or the scroll: `.visualEffect { c, _ in c.offset(…) }`. A plain `.offset` can be animated a second time by something above it.
+- `.animation(press, value: down)` on the outside takes over every animation inside: a one-second fill was over in 0.27 s. Keep it to its own change:
+  `.animation(Smooth.press) { $0.scaleEffect(…) }`, with the value read inside.
+- A `@Binding` copied to `@State` in `onChange` falls behind when it changes twice in a frame. Read it in `body`.
+- `.geometryGroup()` on a parent that moves while its children appear, or they fly in from somewhere else.
+- `keyframeAnimator` and `phaseAnimator` can't be caught. Never on something a finger can reach.
+
+**React Native**
+- The "finished" function you pass through your own helper needs `'worklet';` as its first words. Without it the app closes, with no message.
+- All rows report their size in the same moment. Collect the sizes in a ref, then write the shared value once, or they overwrite each other.
+- No hook after an early `return null`.
+
+**Both**
+- A panel that grows around words that stand still cuts through them. Scale the words with the panel.
+- Words that slide over a picture need a solid page behind them.
+- Something that flies from near the top must not leave the screen: lower the arc.
+- Old picture out while the new one comes in = pale in the middle. Keep the old one whole until it is covered.
 
 ## Reduce Motion
 No travel, no zoom, no spin, no shake. A 0.18 s fade shows the same change. Test it: Settings → Accessibility → Motion.

@@ -71,12 +71,13 @@ func scan(_ folder: String) -> (files: Int, moves: Int, findings: [Finding]) {
         let m = s.all("withAnimation|\\.animation\\(|withSpring|withTiming|Animated\\.(spring|timing)|\\.transition\\(|keyframeAnimator|phaseAnimator|UIView\\.animate")
         moves += m.count; if firstMove == nil, let a = m.first { firstMove = s.hit(a.range.location) }
 
+        if s.path.range(of: "Smooth(Kit|Moves)\\.(swift|tsx)$", options: .regularExpression) != nil { continue }      // the skill's own files: tested by hand and film
         // 1 slow
         for m in s.all(s.isSwift ? "\\.(?:easeInOut|easeIn|easeOut|linear|smooth|snappy|bouncy|timingCurve|spring)\\([^()\\n]*?(?:duration|response): *([0-9.]+)" : "duration: *([0-9.]+)") {
             guard var d = s.number(m) else { continue }; if !s.isSwift { d /= 1000 }
             if d > 0.55, d < 20, s.near(m.range.location, before: 160, after: 160).range(of: endless, options: .regularExpression) == nil {
                 add(1, "Too slow", "a move the person waits for is over by 0.45 s", "0.35 s for sheets and pages, 0.2 s for small changes. Keep it longer only for a rare moment (first launch, a goal reached).", s.hit(m.range.location)) }
-            if d <= 20, !s.path.contains("SmoothKit") { let t = s.ns.substring(with: m.range); if feels.insert(t).inserted { feelHits.append(s.hit(m.range.location)) } }
+            if d <= 20 { let t = s.ns.substring(with: m.range); if feels.insert(t).inserted { feelHits.append(s.hit(m.range.location)) } }
         }
         // 2 robot
         for m in s.all("\\.linear\\b(?!\\(duration: *0?\\.0)|Easing\\.linear") where s.near(m.range.location, before: 160, after: 160).range(of: endless + "|otation|rogress|shimmer|TimelineView|marquee|velocity", options: .regularExpression) == nil {

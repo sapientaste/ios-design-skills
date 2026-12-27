@@ -5,7 +5,7 @@
 | Type | What it does |
 |---|---|
 | **`/slop-check`** | Looks at your real running app and tells you what makes it look AI-made. Then fixes it. |
-| **`/smooth`** | Films your animation, measures the film and tells you why it feels cheap. Then fixes it. |
+| **`/smooth`** | Gives your app buttery-smooth animation: 24 finished moves, picked for each moment and tried in the Simulator. |
 
 For **SwiftUI, Expo and React Native**. No account, no key, nothing sent online by the checkers.
 
@@ -25,35 +25,39 @@ Then open your app in the iOS Simulator and type `/slop-check` or `/smooth`. You
 
 ---
 
-## `/smooth`: AI writes animation blind. This one watches it.
+## `/smooth`: animation that feels like a real iPhone app
 
-Most animation skills are a page of advice. Your AI reads it, writes a spring, and never sees the result.
-`/smooth` records the Simulator, goes through the film frame by frame and gives you numbers:
+Ask an AI for animation and you get a fade and a bounce. Smooth is something else: it starts on the touch, stays under the finger, keeps the
+finger's speed when you let go, and can be caught in mid-air.
 
-```
-Move 1: 1050 ms long, 90 % done at 883 ms
-✗ Too slow: 90 % done at 883 ms. Aim for 450 ms or less
+`/smooth` looks at your screen, picks the right move for each moment and builds it in, in your colours. No packages for SwiftUI (iOS 17+).
+React Native and Expo use Reanimated.
 
-✗ Comes in 8 pieces over 2617 ms. One wave instead: 30 ms apart, first 6 only
-```
+**12 big moves**
 
-Tried on a habit app: adding the first habit made the "Today" title vanish for a third of a second and snap back. Nothing in the
-code looked wrong. The film showed it, and the fix kept the title in place.
+| | |
+|---|---|
+| **Sheet** | stops where you say, follows a flick, the list inside takes over at the top |
+| **Open** | a tile grows into its page; pull down and it goes back into its place |
+| **Swipe** | a bit shows the button, far or fast deletes, the list closes the gap |
+| **Slide** | glides on a tap, sticks to the finger, stretches at the end |
+| **Reorder** | hold, lift, the others make room |
+| **Menu** | the round button becomes the menu |
+| **Fly** | the thing lands in the basket, *then* the number changes |
+| **Rearrange** | pile, list, grid: every card walks to its new place |
+| **Hold** | fills while you hold, runs back when you let go |
+| **Stretch** | the picture on top grows when you pull |
+| **Photo** | one picture becomes the next without going pale |
+| **Carousel** | cards that stop in the middle, a dot that stretches |
 
-It also saves a **film strip** of every move, so your AI sees what you see: two titles on top of each other, a card that jumps,
-a gap where nothing is on screen.
+**12 small ones:** press · choose · done · count · open in place · arrive · next step · send · error shake · loading · throw a card · undo
 
-**It finds** 15 habits in the code: too slow · linear, like a robot · grows from nothing · held together by timers · waterfall lists ·
-jelly wobble · never rests · `.animation` without a value · no answer to a touch · running on the busy thread · ignores Reduce Motion ·
-no haptics · a different speed for every move · waits before it moves · buzzes twice.
+Every one has a Reduce Motion version. All of it is source code you own: `SmoothKit` and `SmoothMoves`, for Swift and for React Native.
 
-**It fixes** with 12 finished moments, one file you own (`SmoothKit.swift` or `SmoothKit.tsx`):
+**Already have animation that feels cheap?** It finds 15 habits in your code, films the move in the Simulator, looks at it frame by frame and
+puts the right one in its place.
 
-press · choose · done · count · open in place · arrive · next step · send · error shake · loading · throw a card · undo
-
-Each one has a Reduce Motion version, and they were tuned by filming them with this same tool.
-
-**Say it in your words:** "this feels slow", "make it less bouncy", "the list jumps", "add animation to this screen".
+**Say it in your words:** "add animation to this screen", "make this sheet feel native", "this feels slow", "the list jumps".
 
 ---
 
