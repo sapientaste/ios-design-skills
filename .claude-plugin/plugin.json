@@ -1,0 +1,9 @@
+{
+  "name": "ios-design-skills",
+  "version": "1.0.0",
+  "description": "Two free skills for iPhone apps built with AI: /slop-check finds what makes a screen look AI-made, /smooth films your animation and fixes what feels cheap. SwiftUI, Expo and React Native.",
+  "author": { "name": "Sapientaste", "url": "https://sapientaste.com" },
+  "homepage": "https://sapientaste.com",
+  "license": "MIT",
+  "keywords": ["ios", "swiftui", "react-native", "expo", "animation", "design", "ai-slop", "vibe-coding", "claude-code", "skills"]
+}

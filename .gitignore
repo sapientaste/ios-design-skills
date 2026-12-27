@@ -1,0 +1,6 @@
+.DS_Store
+*.png
+*.mp4
+*.mov
+work/
+.slopcheck/
