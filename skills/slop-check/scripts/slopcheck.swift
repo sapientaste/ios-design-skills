@@ -69,7 +69,10 @@ final class Shot {
 
   func readText() {
     let req = VNRecognizeTextRequest(); req.recognitionLevel = .accurate; req.usesLanguageCorrection = false
-    try? VNImageRequestHandler(cgImage: cg).perform([req])
+    do { try VNImageRequestHandler(cgImage: cg).perform([req]) } catch {
+      // Inside an AI tool's sandbox the Mac's text reader refuses to start. Never go on: every text check would pass on nothing.
+      FileHandle.standardError.write("TEXT_READER_BLOCKED: \(error.localizedDescription)\n".data(using: .utf8)!); exit(4)
+    }
     for o in req.results ?? [] {
       guard let t = o.topCandidates(1).first, t.confidence >= 0.5 else { continue }
       let s = t.string.trimmingCharacters(in: .whitespaces); guard s.count >= 2 else { continue }

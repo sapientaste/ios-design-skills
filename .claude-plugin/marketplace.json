@@ -1,13 +1,21 @@
 {
   "name": "sapientaste-free",
-  "owner": { "name": "Sapientaste", "url": "https://sapientaste.com" },
-  "metadata": { "description": "Free design and animation skills for iPhone apps built with AI." },
+  "owner": {
+    "name": "Sapientaste",
+    "url": "https://sapientaste.com"
+  },
+  "metadata": {
+    "description": "Free app design and animation skills from Sapientaste.com, for iPhone apps built with AI."
+  },
   "plugins": [
     {
-      "name": "ios-design-skills",
+      "name": "app-design-skills",
       "source": "./",
       "description": "/slop-check finds what makes your app look AI-made. /smooth builds buttery-smooth animation with 24 ready moves.",
       "category": "design"
     }
-  ]
+  ],
+  "renames": {
+    "ios-design-skills": "app-design-skills"
+  }
 }

@@ -70,7 +70,7 @@ A move you can't say in one line is too much.
 ## 4 · Prove it, with your own eyes
 You cannot feel motion in code. Before you say it is done, do this in the Simulator:
 1. Touch it for real: a slow drag let go half way, a short flick, a catch while it still moves, five fast taps. It must never jump, restart or get stuck.
-2. Film one of them and open the film strip: `bash "$S/scripts/smooth.sh" film --seconds 6`. (12 when a tool does the tapping: it is slower than a finger. `--udid`
+2. Film one of them and open the film strip (in a sandbox, as in Codex, ask first to run it outside: it needs the Simulator. `BLOCKED` = nothing was filmed): `bash "$S/scripts/smooth.sh" film --seconds 6`. (12 when a tool does the tapping: it is slower than a finger. `--udid`
    when more than one Simulator is open.) It prints `FILMING`: tap once then, or ask the person to. Look at every frame of `.smooth/move-1.png` with the list at the
    end of `feel.md`. Numbers don't see a doubled title; you do. While a finger holds the thing the clock runs too: judge what comes after.
    Their own recording: `film --video clip.mov`. On a phone in their hand: never tap it yourself.

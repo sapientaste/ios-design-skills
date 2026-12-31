@@ -11,10 +11,16 @@ while [ $# -gt 0 ]; do case "$1" in
   *) echo "Unknown option: $1" >&2; exit 2;; esac; done
 command -v swiftc >/dev/null && xcrun --find simctl >/dev/null 2>&1 || { echo "Slop Check needs a Mac with Xcode." >&2; exit 2; }
 mkdir -p "$out"; [ -f "$out/.gitignore" ] || echo '*' > "$out/.gitignore"
-cache="$HOME/Library/Caches/slop-check"; mkdir -p "$cache"; bin="$cache/slopcheck-$(shasum "$here/slopcheck.swift" | cut -c1-10)"
+blocked() { echo "BLOCKED: the sandbox of your AI tool stops this command from using the text reader or the Simulator. Nothing was measured, so there is no result to report." >&2
+  echo "Ask the person to allow it, then run the same command again outside the sandbox." >&2; exit 4; }
+cache="$HOME/Library/Caches/slop-check"; own=(); mkdir -p "$cache" 2>/dev/null
+# A sandboxed AI tool may not write there: build in the temporary folder instead.
+{ : > "$cache/.try.$$"; } 2>/dev/null && rm -f "$cache/.try.$$" || { cache="${TMPDIR:-/tmp}/slop-check"; mkdir -p "$cache"; own=(-module-cache-path "$cache/modules"); }
+bin="$cache/slopcheck-$(shasum "$here/slopcheck.swift" | cut -c1-10)"
 [ -x "$bin" ] || { echo "First run on this Mac: getting the text reader ready takes about a minute. After that a check takes about 10 seconds." >&2
-  swiftc -O "$here/slopcheck.swift" -o "$bin.new.$$" && mv "$bin.new.$$" "$bin" || { echo "Could not build the checker." >&2; exit 2; }; }
-if [ -n "$image" ]; then "$bin" "$image" ${pass[@]+"${pass[@]}"} --mark "$out/marked.png" --look "$out"; exit $?; fi
+  swiftc -O ${own[@]+"${own[@]}"} "$here/slopcheck.swift" -o "$bin.new.$$" && mv "$bin.new.$$" "$bin" || { echo "Could not build the checker." >&2; exit 2; }; }
+if [ -n "$image" ]; then "$bin" "$image" ${pass[@]+"${pass[@]}"} --mark "$out/marked.png" --look "$out"; code=$?; [ $code = 4 ] && blocked; exit $code; fi
+xcrun simctl list devices booted 2>&1 | grep -q "CoreSimulatorService connection" && blocked
 if [ -z "$udid" ]; then
   list="$(xcrun simctl list devices booted | grep -E '\(Booted\)')"; n=$(printf '%s' "$list" | grep -c .)
   [ "$n" = 0 ] && { echo "No Simulator is running. Open your app in the Simulator, on the screen you want checked." >&2; exit 3; }
@@ -28,4 +34,4 @@ echo "$look $size" > "$was"
 back() { xcrun simctl ui "$udid" appearance "$look"; xcrun simctl ui "$udid" content_size "$size"; rm -f "$was"; }; trap back EXIT; trap 'exit 130' INT TERM
 snap() { xcrun simctl ui "$udid" appearance "$1"; xcrun simctl ui "$udid" content_size "$2"; sleep 2; xcrun simctl io "$udid" screenshot "$out/$3.png" >/dev/null 2>&1 || { echo "Could not take a screenshot." >&2; exit 3; }; }
 snap light large light; snap dark large dark; snap light accessibility-extra-extra-extra-large large
-"$bin" "$out/light.png" --dark "$out/dark.png" --large "$out/large.png" ${pass[@]+"${pass[@]}"} --mark "$out/marked.png" --look "$out"
+"$bin" "$out/light.png" --dark "$out/dark.png" --large "$out/large.png" ${pass[@]+"${pass[@]}"} --mark "$out/marked.png" --look "$out"; code=$?; [ $code = 4 ] && blocked; exit $code

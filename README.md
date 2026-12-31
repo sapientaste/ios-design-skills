@@ -1,27 +1,46 @@
-# iOS design skills for Claude Code, Cursor and Codex
+# Sapientaste App Design Skills
 
 **Your AI wrote the app. These two free skills make it stop looking and moving like it.**
 
-| Type | What it does |
-|---|---|
-| **`/slop-check`** | Looks at your real running app and tells you what makes it look AI-made. Then fixes it. |
-| **`/smooth`** | Gives your app buttery-smooth animation: 24 finished moves, picked for each moment and tried in the Simulator. |
+Works in **Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, Grok** and any other tool that supports skills.
+Free and open source, from [**Sapientaste.com**](https://sapientaste.com).
 
-For **SwiftUI, Expo and React Native**. No account, no key, nothing sent online by the checkers.
+<a href="https://media.sapientaste.com/site/five-apps-before-after.mp4"><img src="https://media.sapientaste.com/site/five-apps-before-after.webp" alt="Five iPhone apps shown twice: on top as AI makes them on its own, below designed with Sapientaste" width="100%"></a>
+
+*The same five apps. Top: AI on its own. Bottom: designed with [Sapientaste](https://sapientaste.com), our full design plugin. These free skills are the place to start.*
+[Watch it in full size](https://media.sapientaste.com/site/five-apps-before-after.mp4)
+
+| Skill | What it does |
+|---|---|
+| **`slop-check`** | Looks at your real running app and tells you what makes it look AI-made. Then fixes it. |
+| **`smooth`** | Gives your app buttery-smooth animation: 24 finished moves, picked for each moment and tried in the Simulator. |
+
+For iPhone apps in **SwiftUI, Expo and React Native**. No account, no key, nothing sent online by the checkers.
 
 ## Install both, one line
 
 ```bash
-npx skills@latest add sapientaste/ios-design-skills --skill '*'
+npx skills@latest add sapientaste/app-design-skills --skill '*'
 ```
 
-Works with Claude Code, Cursor, Codex and other tools that read skills. Inside Claude Code you can also type:
+It asks which tool you use and puts the skills in the right folder. Then open your app in the iOS Simulator and call them:
+
+| Your tool | Type |
+|---|---|
+| Claude Code, Cursor, Grok | `/slop-check` or `/smooth` |
+| Codex | `$slop-check` or `$smooth` |
+| Any other tool | "use the slop-check skill on this screen" |
+
+You need a Mac with Xcode. Codex asks before it lets a skill use the Simulator: say yes. Grok reads a project's skills only after you trust the folder.
+
+<details>
+<summary>Prefer a Claude Code plugin?</summary>
 
 ```
-/plugin install ios-design-skills --marketplace sapientaste/ios-design-skills
+/plugin install app-design-skills --marketplace sapientaste/app-design-skills
 ```
 
-Then open your app in the iOS Simulator and type `/slop-check` or `/smooth`. You need a Mac with Xcode.
+</details>
 
 ---
 
@@ -99,11 +118,15 @@ bash skills/smooth/scripts/smooth.sh film --seconds 5
 **How sure is it?** The measuring is a script, so you can check every number. The looking is an opinion, and it says so.
 The Simulator cannot prove 120 Hz on a real phone, and `/smooth` tells you that too.
 
-**What is not in here?** Whole new screens, a big library of real-app references, transitions between screens that share many parts.
-That is [**Sapientaste**](https://sapientaste.com): design taste for AI-built mobile apps.
+**Did these two skills make the bottom row in the video?** No. That is [**Sapientaste**](https://sapientaste.com), the paid plugin: it designs whole screens and flows
+and makes the choices a designer would make. These free skills check, fix and animate the app you already have.
+
+**It was called iOS Design Skills before?** Yes, same skills, new name. Old links and installs still lead here.
 
 ---
 
 If it caught something in your app, a ⭐ helps other people find it. Found a false alarm? Open an issue with a screenshot.
+
+**Want the whole app designed, not only checked? → [Sapientaste.com](https://sapientaste.com)**
 
 Made by [Harshit](https://x.com/oiharshit) at [Sapientaste](https://sapientaste.com) · MIT

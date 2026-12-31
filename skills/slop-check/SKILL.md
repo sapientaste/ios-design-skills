@@ -14,6 +14,8 @@ The app must be open in the iOS Simulator on the screen to check. `<skill>` is t
 
     bash <skill>/scripts/slopcheck.sh --src <the app's own code folder>
 
+- **Your tool runs commands in a sandbox (Codex and others do)?** Ask for permission to run this one outside it from the start: it needs the
+  Simulator and the Mac's text reader. `BLOCKED` in the answer means nothing was measured: ask, run it again, and never report from it.
 - It photographs the screen in light, dark and largest text, then puts the Simulator back as it was (about 10 s; the first run
   gets the text reader ready, which takes a minute or two, once per Mac).
 - App not running? Build and open it the way the project normally does. Several Simulators? It lists them: use `--udid`, asking
